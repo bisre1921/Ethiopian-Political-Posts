@@ -1,0 +1,30 @@
+# Python
+python-scraper/__pycache__/
+python-scraper/*.pyc
+python-scraper/.env
+python-scraper/venv/
+python-scraper/*.db
+
+# Laravel
+laravel-api/.env
+laravel-api/vendor/
+laravel-api/node_modules/
+laravel-api/storage/*.key
+laravel-api/.phpunit.result.cache
+
+# React
+react-frontend/node_modules/
+react-frontend/dist/
+react-frontend/build/
+react-frontend/.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
