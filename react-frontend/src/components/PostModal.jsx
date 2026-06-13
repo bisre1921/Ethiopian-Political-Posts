@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
-import { X, Calendar, ExternalLink, CheckCircle2, AlertTriangle, FileText, Image as ImageIcon } from 'lucide-react';
 
-const PostModal = ({ post, onClose }) => {
-  // Close modal on Escape key press
+const PostModal = ({ post, onClose, onBookmark, isSaved }) => {
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') {
@@ -21,13 +19,38 @@ const PostModal = ({ post, onClose }) => {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'long', 
+    return date.toLocaleDateString('en-US', {
+      month: 'long',
       day: 'numeric',
+      year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
+
+  // Helper function to extract English part (before Amharic)
+  const getEnglishPart = (text) => {
+    const amharicPattern = /[\u1200-\u137F]+/;
+    const match = text.match(amharicPattern);
+    
+    if (match) {
+      const index = text.indexOf(match[0]);
+      return text.substring(0, index).trim();
+    }
+    
+    return text;
+  };
+
+  // Helper function to extract Amharic part
+  const getAmharicPart = (text) => {
+    const amharicPattern = /[\u1200-\u137F][\u1200-\u137F\s\u1361-\u1368።፣፤፥፦፧፨]*/g;
+    const matches = text.match(amharicPattern);
+    
+    if (matches && matches.length > 0) {
+      return matches.join(' ').trim();
+    }
+    
+    return null;
   };
 
   const handleBackdropClick = (e) => {
@@ -36,114 +59,147 @@ const PostModal = ({ post, onClose }) => {
     }
   };
 
-  const isInformation = post.classification === 'information';
+  const isIncident = post.classification === 'incident';
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100] p-lg"
       onClick={handleBackdropClick}
     >
-      {/* Modal Container */}
-      <div className="relative w-full max-w-3xl max-h-[90vh] bg-card border border-border rounded-3xl shadow-2xl overflow-hidden animate-scale-in">
-        
+      <div className="bg-surface-container-lowest rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="bg-primary p-6 text-primary-foreground">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className={`
-                inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-3 bg-background/20 border border-primary-foreground/20
-              `}>
-                {isInformation ? (
-                  <CheckCircle2 className="w-4 h-4" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4" />
-                )}
-                <span className="capitalize">{post.classification}</span>
-              </div>
-              <h2 className="text-2xl font-bold mb-1">{post.page_name}</h2>
-              <div className="flex items-center gap-2 text-primary-foreground/80">
-                <Calendar className="w-4 h-4" />
-                <span className="text-sm">{formatDate(post.post_date)}</span>
-              </div>
+        <div className="sticky top-0 bg-surface-container-lowest border-b border-outline-variant p-lg flex justify-between items-start">
+          <div className="flex-1">
+            <div className="flex items-center gap-md mb-sm">
+              <span className={`px-sm py-1 rounded-full font-label-caps text-[10px] flex items-center gap-1 ${
+                isIncident 
+                  ? 'bg-error-container text-on-error-container' 
+                  : 'bg-secondary-container text-on-secondary-container'
+              }`}>
+                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  {isIncident ? 'warning' : 'info'}
+                </span>
+                {post.classification.toUpperCase()}
+              </span>
+              <span className="font-label-caps text-[10px] text-on-surface-variant">
+                {formatDate(post.post_date)}
+              </span>
             </div>
-
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-primary-foreground/20 rounded-xl transition-all duration-300 hover:rotate-90 group"
-              aria-label="Close modal"
-            >
-              <X className="w-6 h-6 group-hover:scale-110 transition-transform" />
-            </button>
+            <h2 className="font-display-lg text-display-lg text-primary">
+              {post.page_name}
+            </h2>
           </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-surface-container transition-standard rounded-lg text-on-surface-variant"
+          >
+            <span className="material-symbols-outlined">close</span>
+          </button>
         </div>
 
-        {/* Body */}
-        <div className="p-6 overflow-y-auto max-h-[calc(90vh-200px)] scrollbar-thin">
+        {/* Content */}
+        <div className="p-lg space-y-lg">
           {/* Media */}
           {post.media_url && (
-            <div className="relative mb-6 rounded-2xl overflow-hidden group/media animate-scale-in">
+            <div className="rounded-lg overflow-hidden">
               <img 
                 src={post.media_url} 
                 alt="Post media" 
-                className="w-full max-h-96 object-contain bg-muted/50"
-                onError={(e) => e.target.parentElement.style.display = 'none'}
+                className="w-full max-h-96 object-contain bg-surface-container"
+                onError={(e) => e.target.style.display = 'none'}
               />
-              <div className="absolute bottom-4 right-4 p-3 glass rounded-xl opacity-0 group-hover/media:opacity-100 transition-opacity duration-300">
-                <ImageIcon className="w-5 h-5 text-foreground" />
-              </div>
             </div>
           )}
 
-          {/* Content */}
-          <div className="space-y-6">
-            <div className="animate-fade-in" style={{ animationDelay: '0.1s' }}>
-              <div className="flex items-center gap-2 mb-3">
-                <div className="p-2 bg-primary/10 rounded-lg">
-                  <FileText className="w-5 h-5 text-primary" />
-                </div>
-                <h3 className="font-semibold text-foreground">Content</h3>
-              </div>
-              <div className="bg-muted/30 border border-border rounded-xl p-6">
-                <p className="text-foreground leading-relaxed whitespace-pre-wrap">
-                  {post.content}
+          {/* Post Content */}
+          <div className="space-y-md">
+            <div>
+              <h3 className="font-headline-md text-headline-md text-primary mb-sm">
+                Content
+              </h3>
+              
+              {/* English content */}
+              <p className="font-body-base text-on-surface leading-relaxed mb-sm">
+                {getEnglishPart(post.content)}
+              </p>
+              
+              {/* Amharic content with vertical line */}
+              {getAmharicPart(post.content) && (
+                <p className={`font-body-base leading-relaxed italic border-l-2 pl-sm py-xs ${
+                  isIncident ? 'border-error text-on-surface-variant' : 'border-secondary text-on-surface-variant'
+                }`}>
+                  {getAmharicPart(post.content)}
+                </p>
+              )}
+            </div>
+
+            {/* Metadata */}
+            <div className="grid grid-cols-2 gap-md pt-md border-t border-outline-variant">
+              <div>
+                <p className="font-label-caps text-on-surface-variant mb-xs">
+                  SOURCE
+                </p>
+                <p className="font-body-base text-on-surface">
+                  {post.page_name}
                 </p>
               </div>
-            </div>
-
-            {/* Source Link */}
-            <div className="animate-fade-in" style={{ animationDelay: '0.2s' }}>
-              <a 
-                href={post.source_url} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between p-4 bg-card border border-border rounded-xl hover:bg-accent hover:border-primary transition-all duration-300"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors">
-                    <ExternalLink className="w-5 h-5 text-primary group-hover:rotate-45 transition-transform duration-300" />
-                  </div>
-                  <div>
-                    <div className="text-sm text-muted-foreground mb-1">Original Source</div>
-                    <div className="font-medium text-foreground group-hover:text-primary transition-colors">
-                      View on Facebook
-                    </div>
-                  </div>
-                </div>
-                <ExternalLink className="w-5 h-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
-              </a>
+              <div>
+                <p className="font-label-caps text-on-surface-variant mb-xs">
+                  DATE
+                </p>
+                <p className="font-body-base text-on-surface">
+                  {formatDate(post.post_date)}
+                </p>
+              </div>
+              <div className="col-span-2">
+                <p className="font-label-caps text-on-surface-variant mb-xs">
+                  ORIGINAL URL
+                </p>
+                <a 
+                  href={post.source_url} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="font-body-base text-secondary hover:underline flex items-center gap-xs"
+                >
+                  {post.source_url}
+                  <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Footer */}
-        <div className="border-t border-border bg-card p-6 flex justify-end gap-3">
-          <button
-            onClick={onClose}
-            className="px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300 group"
-          >
-            <span className="group-hover:mr-2 transition-all">Close</span>
-          </button>
+          {/* Actions */}
+          <div className="flex gap-sm pt-md border-t border-outline-variant">
+            <button className="flex-1 px-md py-sm bg-surface-container hover:bg-surface-container-high transition-standard rounded-lg font-label-caps text-label-caps text-on-surface flex items-center justify-center gap-sm">
+              <span className="material-symbols-outlined">share</span>
+              SHARE
+            </button>
+            <button 
+              onClick={(e) => {
+                e.stopPropagation();
+                onBookmark(post.id);
+              }}
+              className={`flex-1 px-md py-sm transition-standard rounded-lg font-label-caps text-label-caps flex items-center justify-center gap-sm ${
+                isSaved 
+                  ? 'bg-secondary text-on-secondary hover:opacity-90' 
+                  : 'bg-surface-container text-on-surface hover:bg-surface-container-high'
+              }`}
+            >
+              <span 
+                className="material-symbols-outlined"
+                style={{ fontVariationSettings: isSaved ? "'FILL' 1" : "'FILL' 0" }}
+              >
+                bookmark
+              </span>
+              {isSaved ? 'SAVED' : 'BOOKMARK'}
+            </button>
+            <button 
+              onClick={onClose}
+              className="flex-1 px-md py-sm bg-primary hover:opacity-90 transition-standard rounded-lg font-label-caps text-label-caps text-on-primary flex items-center justify-center gap-sm"
+            >
+              CLOSE
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,111 +1,93 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  darkMode: ["class"],
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: { "2xl": "1400px" },
-    },
     extend: {
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-          glow: "hsl(var(--primary-glow))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        success: {
-          DEFAULT: "hsl(var(--success))",
-          foreground: "hsl(var(--success-foreground))",
-        },
-        warning: {
-          DEFAULT: "hsl(var(--warning))",
-          foreground: "hsl(var(--warning-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        "on-secondary-fixed": "#00201d",
+        "surface-container": "#f0edef",
+        "surface-bright": "#fcf8fa",
+        "on-tertiary-fixed-variant": "#92002a",
+        "surface-container-lowest": "#ffffff",
+        "surface-container-low": "#f6f3f5",
+        "secondary-fixed-dim": "#6bd8cb",
+        "secondary-fixed": "#89f5e7",
+        "error-container": "#ffdad6",
+        "primary-fixed": "#dae2fd",
+        "secondary": "#006a61",
+        "on-secondary-fixed-variant": "#005049",
+        "on-surface-variant": "#45464d",
+        "on-primary-container": "#7c839b",
+        "background": "#fcf8fa",
+        "on-secondary": "#ffffff",
+        "inverse-surface": "#303032",
+        "tertiary-fixed": "#ffdadb",
+        "on-secondary-container": "#006f66",
+        "inverse-on-surface": "#f3f0f2",
+        "primary-fixed-dim": "#bec6e0",
+        "on-primary-fixed": "#131b2e",
+        "outline-variant": "#c6c6cd",
+        "error": "#ba1a1a",
+        "on-primary": "#ffffff",
+        "tertiary-container": "#40000d",
+        "on-tertiary": "#ffffff",
+        "tertiary": "#000000",
+        "surface-variant": "#e4e2e4",
+        "primary-container": "#131b2e",
+        "surface-container-highest": "#e4e2e4",
+        "surface-container-high": "#eae7e9",
+        "primary": "#000000",
+        "outline": "#76777d",
+        "on-error": "#ffffff",
+        "surface-dim": "#dcd9db",
+        "surface-tint": "#565e74",
+        "on-tertiary-container": "#f23d5c",
+        "tertiary-fixed-dim": "#ffb2b7",
+        "surface": "#fcf8fa",
+        "on-background": "#1b1b1d",
+        "on-tertiary-fixed": "#40000d",
+        "inverse-primary": "#bec6e0",
+        "secondary-container": "#86f2e4",
+        "on-surface": "#1b1b1d",
+        "on-error-container": "#93000a",
+        "on-primary-fixed-variant": "#3f465c"
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        DEFAULT: "0.5rem",
+        lg: "1rem",
+        xl: "1.5rem",
+        full: "9999px"
       },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0", opacity: "0" },
-          to: { height: "var(--radix-accordion-content-height)", opacity: "1" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)", opacity: "1" },
-          to: { height: "0", opacity: "0" },
-        },
-        "fade-in": {
-          "0%": { opacity: "0", transform: "translateY(10px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "scale-in": {
-          "0%": { transform: "scale(0.95)", opacity: "0" },
-          "100%": { transform: "scale(1)", opacity: "1" },
-        },
-        "slide-in-right": {
-          "0%": { transform: "translateX(20px)", opacity: "0" },
-          "100%": { transform: "translateX(0)", opacity: "1" },
-        },
-        "shimmer": {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
-        "float": {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
-        "glow-pulse": {
-          "0%, 100%": { boxShadow: "0 0 20px hsl(var(--primary-glow) / 0.3)" },
-          "50%": { boxShadow: "0 0 40px hsl(var(--primary-glow) / 0.6)" },
-        },
+      spacing: {
+        xl: "48px",
+        base: "4px",
+        sm: "8px",
+        "container-margin": "20px",
+        gutter: "12px",
+        lg: "24px",
+        xs: "4px",
+        md: "16px"
       },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.5s ease-out",
-        "scale-in": "scale-in 0.3s ease-out",
-        "slide-in-right": "slide-in-right 0.4s ease-out",
-        "shimmer": "shimmer 2s linear infinite",
-        "float": "float 3s ease-in-out infinite",
-        "glow-pulse": "glow-pulse 3s ease-in-out infinite",
+      fontFamily: {
+        "label-caps": ["JetBrains Mono", "monospace"],
+        "body-sm": ["Inter", "sans-serif"],
+        "body-base": ["Inter", "sans-serif"],
+        "headline-md-mobile": ["Hanken Grotesk", "sans-serif"],
+        "headline-md": ["Hanken Grotesk", "sans-serif"],
+        "display-lg": ["Hanken Grotesk", "sans-serif"]
       },
+      fontSize: {
+        "label-caps": ["12px", { lineHeight: "1", letterSpacing: "0.05em", fontWeight: "500" }],
+        "body-sm": ["14px", { lineHeight: "1.5", fontWeight: "400" }],
+        "body-base": ["16px", { lineHeight: "1.6", fontWeight: "400" }],
+        "headline-md-mobile": ["18px", { lineHeight: "1.4", fontWeight: "600" }],
+        "headline-md": ["20px", { lineHeight: "1.4", fontWeight: "600" }],
+        "display-lg": ["32px", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "700" }]
+      }
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [],
 }
