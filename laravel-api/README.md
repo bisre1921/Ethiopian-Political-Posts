@@ -1,58 +1,303 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Ethiopian Posts API - Laravel Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API for Ethiopian political and election-related posts with bilingual (Amharic/English) classification.
 
-## About Laravel
+## 🚀 Quick Start
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Start the API Server
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+**Option 1: Simple script (recommended)**
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+./dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**Option 2: Composer command**
+```bash
+composer run dev
+```
 
-## Contributing
+**Option 3: Laravel artisan**
+```bash
+php artisan serve --host=localhost --port=8000
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The API will be available at: **http://localhost:8000**
 
-## Code of Conduct
+### Stop the Server
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Press `Ctrl+C` in the terminal where the server is running.
 
-## Security Vulnerabilities
+Or kill the process:
+```bash
+pkill php
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 📚 API Documentation
 
-## License
+**Swagger UI:** http://localhost:8000/api/documentation
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Interactive API documentation with:
+- Try it out functionality
+- Request/response examples
+- Parameter descriptions
+- Schema definitions
+
+### Regenerate Swagger Docs
+
+```bash
+php artisan l5-swagger:generate
+```
+
+Or use the composer script:
+```bash
+composer run docs
+```
+
+## 🔌 API Endpoints
+
+### Health Check
+```
+GET /api/health
+```
+
+### Get All Posts
+```
+GET /api/posts
+```
+
+### Filter Posts by Classification
+```
+GET /api/posts?classification=information
+GET /api/posts?classification=incident
+```
+
+## 📊 Response Format
+
+### Success Response
+```json
+{
+  "success": true,
+  "count": 15,
+  "data": [
+    {
+      "id": 1,
+      "source_url": "https://facebook.com/post/123",
+      "content": "Ethiopian election update - የኢትዮጵያ ምርጫ ዜና",
+      "media_url": "https://example.com/image.jpg",
+      "page_name": "Ethiopian News",
+      "post_date": "2024-01-15 10:30:00",
+      "classification": "information"
+    }
+  ]
+}
+```
+
+### Error Response
+```json
+{
+  "success": false,
+  "message": "Error message"
+}
+```
+
+## ⚙️ Configuration
+
+### Database Connection
+
+Edit `.env` file:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=ethiopian_posts
+DB_USERNAME=ethio_user
+DB_PASSWORD=ethio_pass_2024
+```
+
+### CORS Settings
+
+CORS is configured to allow all origins for development.
+
+Edit `config/cors.php` to restrict origins for production.
+
+## 📁 Project Structure
+
+```
+laravel-api/
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       ├── Controller.php          # Base controller with Swagger info
+│   │       └── PostController.php      # Posts API endpoints
+│   └── Models/
+│       └── Post.php                    # Post model
+├── config/
+│   ├── cors.php                        # CORS configuration
+│   └── l5-swagger.php                  # Swagger configuration
+├── routes/
+│   └── api.php                         # API routes
+├── storage/
+│   └── api-docs/                       # Generated Swagger JSON
+├── .env                                # Environment configuration
+├── composer.json                       # PHP dependencies
+├── dev                                 # Quick start script
+└── README.md                           # This file
+```
+
+## 🛠️ Development Commands
+
+### Install Dependencies
+```bash
+composer install
+```
+
+### Clear Cache
+```bash
+php artisan config:clear
+php artisan cache:clear
+```
+
+### Generate Swagger Documentation
+```bash
+php artisan l5-swagger:generate
+```
+
+### Run Tests
+```bash
+php artisan test
+```
+
+## 🧪 Testing the API
+
+### Using cURL
+```bash
+# Health check
+curl http://localhost:8000/api/health
+
+# Get all posts
+curl http://localhost:8000/api/posts
+
+# Filter by classification
+curl "http://localhost:8000/api/posts?classification=information"
+curl "http://localhost:8000/api/posts?classification=incident"
+```
+
+### Using Swagger UI
+1. Open http://localhost:8000/api/documentation
+2. Click on an endpoint
+3. Click "Try it out"
+4. Enter parameters (if any)
+5. Click "Execute"
+
+## 📦 Dependencies
+
+- **Laravel Framework**: ^13.8
+- **L5-Swagger**: ^11.1 (Swagger/OpenAPI documentation)
+- **PHP**: ^8.3
+
+## 🔒 Security
+
+- Database credentials are stored in `.env` (not committed to git)
+- CORS is enabled for development (restrict for production)
+- APP_DEBUG is set to false to prevent error leakage
+
+## 🌐 Production Deployment
+
+### Optimize for Production
+```bash
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+composer install --optimize-autoloader --no-dev
+```
+
+### Web Server Configuration
+
+**Nginx:**
+```nginx
+server {
+    listen 80;
+    server_name api.ethiopianposts.com;
+    root /path/to/laravel-api/public;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.3-fpm.sock;
+        fastcgi_index index.php;
+        include fastcgi_params;
+    }
+}
+```
+
+**Apache:**
+```apache
+<VirtualHost *:80>
+    ServerName api.ethiopianposts.com
+    DocumentRoot /path/to/laravel-api/public
+
+    <Directory /path/to/laravel-api/public>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+```
+
+## 🐛 Troubleshooting
+
+### Port 8000 Already in Use
+```bash
+# Find process using port 8000
+lsof -i :8000
+
+# Kill the process
+kill -9 <PID>
+
+# Or kill all PHP processes
+pkill php
+```
+
+### Database Connection Failed
+```bash
+# Check MySQL is running
+mysql -u ethio_user -p
+# Password: ethio_pass_2024
+
+# Verify database exists
+mysql -u ethio_user -p -e "SHOW DATABASES;"
+```
+
+### Swagger Not Showing
+```bash
+# Regenerate documentation
+php artisan l5-swagger:generate
+
+# Clear cache
+php artisan config:clear
+
+# Restart server
+```
+
+## 📝 API Versions
+
+- **Current Version**: 1.0.0
+- **Base URL**: http://localhost:8000
+- **Documentation**: /api/documentation
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch
+3. Commit changes
+4. Push to branch
+5. Create Pull Request
+
+## 📄 License
+
+MIT License - Educational/Assessment Project
+
+---
+
+**Made with Laravel 13 | Swagger/OpenAPI 3.0 | PHP 8.3**

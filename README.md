@@ -51,20 +51,26 @@ mysql -u root -p ethiopian_posts < database/ethiopian_posts.sql
 
 ### 2. Laravel API Setup
 
+**Quick Start:**
 ```bash
 cd laravel-api
+./dev
+```
 
-# Install dependencies
-composer install
+**Or with composer:**
+```bash
+cd laravel-api
+composer run dev
+```
 
-# Configure environment (already set up)
-# Check .env file has correct database credentials
-
-# Start Laravel server
+**Or traditional way:**
+```bash
+cd laravel-api
 php artisan serve --host=localhost --port=8000
 ```
 
 API will be available at: **http://localhost:8000**
+Swagger documentation: **http://localhost:8000/api/documentation**
 
 ### 3. Python Scraper Setup
 
