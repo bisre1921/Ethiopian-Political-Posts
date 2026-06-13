@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-// API base URL - change this if your Laravel API runs on a different port
+// API base URL - Laravel API
 const API_BASE_URL = 'http://localhost:8000/api';
 
 // Create axios instance with default config
@@ -13,13 +13,13 @@ const apiClient = axios.create({
 });
 
 /**
- * Fetch all posts or filter by type
- * @param {string|null} type - Filter type: 'information', 'incident', or null for all
+ * Fetch all posts or filter by classification
+ * @param {string|null} classification - Filter classification: 'information', 'incident', or null for all
  * @returns {Promise} API response
  */
-export const fetchPosts = async (type = null) => {
+export const fetchPosts = async (classification = null) => {
   try {
-    const url = type ? `/posts?type=${type}` : '/posts';
+    const url = classification ? `/posts?classification=${classification}` : '/posts';
     const response = await apiClient.get(url);
     return response.data;
   } catch (error) {
