@@ -3,10 +3,13 @@ Ethiopian Political Posts Scraper
 Main script for data collection, classification, and storage
 """
 import sys
+import argparse
 from datetime import datetime
 from database import Database
 from classifier import PostClassifier
 from config import Config
+from rss_scraper import RSSFeedScraper
+from twitter_scraper import TwitterScraper
 
 
 class EthiopianPostsScraper:
@@ -20,10 +23,57 @@ class EthiopianPostsScraper:
         print("Ethiopian Political Posts Scraper")
         print("="*60 + "\n")
     
-    def get_sample_posts(self):
+    def get_posts_from_twitter(self):
         """
-        Generate sample posts for testing
-        In production, this would be replaced with actual data collection
+        Fetch posts from Twitter API
+        
+        Returns:
+            list: List of posts from Twitter
+        """
+        try:
+            twitter_scraper = TwitterScraper()
+            posts = twitter_scraper.scrape_all_queries(tweets_per_query=10)
+            
+            if posts and len(posts) > 0:
+                return posts
+            else:
+                print("⚠ No tweets found, using fallback data...")
+                return twitter_scraper.get_sample_posts_fallback()
+                
+        except ValueError as e:
+            print(f"⚠ Configuration error: {e}")
+            print("  Using fallback sample data...")
+            return self.get_sample_posts_fallback()
+        except Exception as e:
+            print(f"⚠ Twitter scraping error: {e}")
+            print("  Using fallback sample data...")
+            return self.get_sample_posts_fallback()
+    
+    def get_posts_from_rss(self):
+        """
+        Fetch posts from RSS feeds
+        
+        Returns:
+            list: List of posts from Ethiopian news RSS feeds
+        """
+        try:
+            rss_scraper = RSSFeedScraper()
+            posts = rss_scraper.scrape_all_feeds()
+            
+            if posts and len(posts) > 0:
+                return posts
+            else:
+                print("⚠ No posts from RSS feeds, using fallback data...")
+                return rss_scraper.get_sample_posts_fallback()
+                
+        except Exception as e:
+            print(f"⚠ RSS scraping error: {e}")
+            print("  Using fallback sample data...")
+            return self.get_sample_posts_fallback()
+    
+    def get_sample_posts_fallback(self):
+        """
+        Fallback sample posts if RSS scraping fails
         
         Returns:
             list: List of sample post dictionaries
@@ -137,13 +187,25 @@ class EthiopianPostsScraper:
             print(f"✗ Error processing post: {e}")
             return False
     
-    def run(self):
-        """Main execution method"""
+    def run(self, source='twitter'):
+        """
+        Main execution method
+        
+        Args:
+            source (str): Data source - 'twitter', 'rss', or 'sample'
+        """
         print("Starting data collection and processing...\n")
         
-        # Get posts (in this case, sample data)
-        # In production, replace with actual scraping logic
-        posts = self.get_sample_posts()
+        # Get posts from specified source
+        if source == 'twitter':
+            print("🐦 Data source: Twitter API (Ethiopian political tweets)")
+            posts = self.get_posts_from_twitter()
+        elif source == 'rss':
+            print("📡 Data source: RSS feeds from Ethiopian news sources")
+            posts = self.get_posts_from_rss()
+        else:
+            print("📋 Data source: Sample data (fallback)")
+            posts = self.get_sample_posts_fallback()
         
         print(f"Processing {len(posts)} posts...\n")
         
@@ -186,10 +248,20 @@ class EthiopianPostsScraper:
 
 def main():
     """Main entry point"""
+    # Parse command line arguments
+    parser = argparse.ArgumentParser(description='Ethiopian Political Posts Scraper')
+    parser.add_argument(
+        '--source',
+        choices=['twitter', 'rss', 'sample'],
+        default='twitter',
+        help='Data source: twitter (Twitter API), rss (RSS feeds), or sample (fallback data)'
+    )
+    args = parser.parse_args()
+    
     scraper = None
     try:
         scraper = EthiopianPostsScraper()
-        scraper.run()
+        scraper.run(source=args.source)
     except KeyboardInterrupt:
         print("\n\nScraper interrupted by user")
     except Exception as e:

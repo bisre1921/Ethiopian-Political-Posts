@@ -88,12 +88,172 @@
                     }
                 }
             }
+        },
+        "/api/posts/{id}": {
+            "get": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Get a single post by ID",
+                "operationId": "b0f9d92879218f68a376b6edc6467c67",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Post found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "source_url": {
+                                                    "type": "string"
+                                                },
+                                                "content": {
+                                                    "type": "string"
+                                                },
+                                                "media_url": {
+                                                    "type": "string"
+                                                },
+                                                "page_name": {
+                                                    "type": "string"
+                                                },
+                                                "post_date": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "classification": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "information",
+                                                        "incident"
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Post not found"
+                    }
+                }
+            }
+        },
+        "/api/posts/stats": {
+            "get": {
+                "tags": [
+                    "Posts"
+                ],
+                "summary": "Get posts statistics",
+                "operationId": "eb9a46c80ccedae4cfab8997f9aabddd",
+                "responses": {
+                    "200": {
+                        "description": "Statistics retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "information": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                },
+                                                "incident": {
+                                                    "type": "integer",
+                                                    "example": 5
+                                                },
+                                                "latest_post": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                },
+                                                "oldest_post": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/health": {
+            "get": {
+                "tags": [
+                    "Health"
+                ],
+                "summary": "API health check",
+                "operationId": "e3a5408ed292afeafadab2d41dd5a0fe",
+                "responses": {
+                    "200": {
+                        "description": "API is healthy",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "healthy"
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        },
+                                        "database": {
+                                            "type": "string",
+                                            "example": "connected"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "tags": [
         {
             "name": "Posts",
             "description": "Operations for political posts"
+        },
+        {
+            "name": "Health",
+            "description": "API health check"
         }
     ]
 }
