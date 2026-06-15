@@ -10,7 +10,7 @@ Python Scraper (3 modes) → MySQL Database → Laravel API → React Frontend
 
 ## Features
 
-- ✅ **3-Mode Data Collection** - Twitter API + RSS Feeds + Sample Fallback
+- ✅ **4-Mode Data Collection** - Facebook Graph API + Twitter API + RSS Feeds + Sample Fallback
 - ✅ **Bilingual Classification** - Amharic & English keyword matching  
 - ✅ **Laravel REST API** - Swagger documented, full CRUD with filters
 - ✅ **Professional Frontend** - DiplomatIQ design with bookmarks
@@ -64,9 +64,10 @@ cp .env.example .env
 # Edit .env if needed (default settings work)
 
 # Run scraper - Choose mode:
-python scraper.py --source twitter  # Mode 1: Twitter API (requires token)
-python scraper.py --source rss      # Mode 2: RSS Feeds (always works)
-python scraper.py --source sample   # Mode 3: Sample data (testing)
+python scraper.py --source facebook-api  # Mode 1: Facebook Graph API (requires Meta token + Page IDs)
+python scraper.py --source twitter       # Mode 2: Twitter API (requires token)
+python scraper.py --source rss           # Mode 3: RSS Feeds
+python scraper.py --source sample        # Mode 4: Sample data (testing)
 ```
 
 ### 4. React Frontend Setup
@@ -85,7 +86,15 @@ Frontend will be available at: **http://localhost:5173**
 
 ## Data Collection Modes
 
-### Mode 1: Twitter API (Default)
+### Mode 1: Facebook Graph API
+- **Technology**: Meta Facebook Graph API
+- **Collection**: Authorized Facebook Page posts only
+- **Setup**: Configure `FACEBOOK_ACCESS_TOKEN` and `FACEBOOK_PAGE_IDS`
+- **Legal**: Uses official API; does not scrape facebook.com HTML
+- **Fields**: message/story, permalink URL, date, page name, media attachments
+- **Filtering**: Keeps only Ethiopian political/election-related content
+
+### Mode 2: Twitter API
 - **Technology**: Twitter API v2 (free tier)
 - **Searches**: 8 Ethiopian political queries
   - `(Ethiopia OR Ethiopian) (election OR vote OR voting OR ballot)`
@@ -100,7 +109,7 @@ Frontend will be available at: **http://localhost:5173**
 - **Configuration**: Add to `.env`: `TWITTER_BEARER_TOKEN=your_token_here`
 - **Fallback**: Automatically uses sample data if API fails
 
-### Mode 2: RSS Feeds
+### Mode 3: RSS Feeds
 - **Sources**: 4 Ethiopian news websites
   - Addis Standard (https://addisstandard.com/feed/)
   - Borkena Ethiopian News (https://borkena.com/feed/)
@@ -110,7 +119,7 @@ Frontend will be available at: **http://localhost:5173**
 - **Legal**: 100% legal and free
 - **Fallback**: Automatically uses sample data if blocked
 
-### Mode 3: Sample Data
+### Mode 4: Sample Data
 - **Content**: 10 hardcoded bilingual posts
 - **Always Works**: No external dependencies
 - **Usage**: Testing, demos, or when other modes fail
@@ -307,8 +316,9 @@ See `python-scraper/classifier.py` for full implementation.
 │   ├── composer.json                 # includes "dev" and "docs" commands
 │   └── artisan
 │
-├── python-scraper/                   # Data Collection (3 modes)
+├── python-scraper/                   # Data Collection (4 modes)
 │   ├── scraper.py                   # Main orchestrator with --source arg
+│   ├── facebook_graph_api.py         # Facebook Graph API implementation
 │   ├── twitter_scraper.py           # Twitter API v2 implementation
 │   ├── rss_scraper.py               # RSS feed parser (4 sources)
 │   ├── classifier.py                # Bilingual keyword classifier
@@ -433,6 +443,12 @@ DB_PASSWORD=ethio_pass_2024
 
 # Optional: Twitter API
 TWITTER_BEARER_TOKEN=your_token_here
+
+# Optional: Facebook Graph API
+FACEBOOK_API_VERSION=v20.0
+FACEBOOK_ACCESS_TOKEN=your_facebook_access_token_here
+FACEBOOK_PAGE_IDS=page_id_1,page_id_2
+FACEBOOK_POST_LIMIT=25
 ```
 
 ### React Frontend (vite.config.js)
@@ -479,9 +495,10 @@ This system uses sample data to comply with:
 
 ### Real Data Collection
 For production with real data:
+- **Facebook Graph API**: Official Page post collection when you have a valid Meta token and Page IDs
 - **Twitter API**: Free tier allows 500k tweets/month
 - **RSS Feeds**: 100% legal, designed for automated access
-- **Setup required**: Twitter Developer account (free)
+- **Setup required**: Meta Developer app for Facebook Graph API; Twitter Developer account for Twitter mode
 
 ## 🐛 Troubleshooting
 
@@ -758,7 +775,7 @@ beautifulsoup4==4.12.2
 ## Requirements Met ✅
 
 ✅ **Data Collection & Classification (Python)**
-- ✅ 3-mode scraper: Twitter API, RSS Feeds, Sample Fallback
+- ✅ 4-mode scraper: Facebook Graph API, Twitter API, RSS Feeds, Sample Fallback
 - ✅ Bilingual keyword-based classification (Amharic + English)
 - ✅ Classifies as "information" or "incident"
 - ✅ Stores in MySQL with duplicate prevention

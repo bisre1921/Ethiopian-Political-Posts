@@ -10,6 +10,7 @@ from classifier import PostClassifier
 from config import Config
 from rss_scraper import RSSFeedScraper
 from twitter_scraper import TwitterScraper
+from facebook_graph_api import FacebookGraphAPIError, FacebookGraphScraper
 
 
 class EthiopianPostsScraper:
@@ -70,6 +71,24 @@ class EthiopianPostsScraper:
             print(f"⚠ RSS scraping error: {e}")
             print("  Using fallback sample data...")
             return self.get_sample_posts_fallback()
+
+    def get_posts_from_facebook_api(self):
+        """
+        Fetch posts from Facebook Graph API
+
+        Returns:
+            list: List of posts from authorized Facebook Pages
+        """
+        try:
+            facebook_scraper = FacebookGraphScraper()
+            return facebook_scraper.scrape_all_pages()
+        except FacebookGraphAPIError as e:
+            print(f"⚠ Facebook Graph API configuration/API error: {e}")
+            print("  Configure FACEBOOK_ACCESS_TOKEN and FACEBOOK_PAGE_IDS, or use another source.")
+            return []
+        except Exception as e:
+            print(f"⚠ Facebook Graph API scraping error: {e}")
+            return []
     
     def get_sample_posts_fallback(self):
         """
@@ -192,12 +211,15 @@ class EthiopianPostsScraper:
         Main execution method
         
         Args:
-            source (str): Data source - 'twitter', 'rss', or 'sample'
+            source (str): Data source - 'facebook-api', 'twitter', 'rss', or 'sample'
         """
         print("Starting data collection and processing...\n")
         
         # Get posts from specified source
-        if source == 'twitter':
+        if source == 'facebook-api':
+            print("📘 Data source: Facebook Graph API (authorized Page posts)")
+            posts = self.get_posts_from_facebook_api()
+        elif source == 'twitter':
             print("🐦 Data source: Twitter API (Ethiopian political tweets)")
             posts = self.get_posts_from_twitter()
         elif source == 'rss':
@@ -252,9 +274,9 @@ def main():
     parser = argparse.ArgumentParser(description='Ethiopian Political Posts Scraper')
     parser.add_argument(
         '--source',
-        choices=['twitter', 'rss', 'sample'],
+        choices=['facebook-api', 'twitter', 'rss', 'sample'],
         default='twitter',
-        help='Data source: twitter (Twitter API), rss (RSS feeds), or sample (fallback data)'
+        help='Data source: facebook-api (Graph API), twitter (Twitter API), rss (RSS feeds), or sample (fallback data)'
     )
     args = parser.parse_args()
     
