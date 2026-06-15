@@ -4,6 +4,15 @@ REST API for Ethiopian political and election-related posts with bilingual (Amha
 
 ## 🚀 Quick Start
 
+### Install and Configure
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+```
+
 ### Start the API Server
 
 **Option 1: Simple script (recommended)**
@@ -112,7 +121,19 @@ DB_PORT=3306
 DB_DATABASE=ethiopian_posts
 DB_USERNAME=ethio_user
 DB_PASSWORD=ethio_pass_2024
+DB_CHARSET=utf8mb4
+DB_COLLATION=utf8mb4_unicode_ci
 ```
+
+### Database Migration
+
+The `posts` table is available as a Laravel migration:
+
+```bash
+php artisan migrate
+```
+
+The root project also includes `database/ethiopian_posts.sql` for sample-data setup.
 
 ### CORS Settings
 
@@ -136,6 +157,9 @@ laravel-api/
 │   └── l5-swagger.php                  # Swagger configuration
 ├── routes/
 │   └── api.php                         # API routes
+├── database/
+│   └── migrations/
+│       └── *_create_posts_table.php     # Posts table schema
 ├── storage/
 │   └── api-docs/                       # Generated Swagger JSON
 ├── .env                                # Environment configuration

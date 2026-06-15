@@ -21,6 +21,11 @@ Python Ingestion (5 modes) → MySQL Database → Laravel API → React Frontend
 
 ### 1. Database Setup
 ```bash
+# Option A: Laravel migrations
+cd laravel-api
+php artisan migrate
+
+# Option B: SQL dump with sample data
 mysql -u root -pbisrat1234 ethiopian_posts < database/ethiopian_posts.sql
 ```
 
@@ -333,7 +338,7 @@ See `python-scraper/classifier.py` for full implementation.
 ├── database/
 │   └── ethiopian_posts.sql          # MySQL schema + 15 sample posts
 │
-├── laravel-api/                      # Laravel 11 REST API
+├── laravel-api/                      # Laravel 13 REST API
 │   ├── app/
 │   │   ├── Http/
 │   │   │   ├── Controllers/
@@ -450,7 +455,7 @@ python twitter_scraper.py            # Test Twitter API
 
 ### Test React Frontend
 1. Open http://localhost:5173
-2. Verify posts are displayed (should show 15 posts)
+2. Verify posts are displayed
 3. Test filter buttons: All → Information → Incident → All
 4. Click a post card to open detailed modal
 5. Test bookmark functionality (star icon)
@@ -529,9 +534,9 @@ server: {
 ## 📝 Data Notes
 
 ### Sample Data
-- **Initial**: 5 posts from SQL dump
-- **Scraper**: 10 additional posts per run
-- **Current Total**: 15 posts (10 information, 5 incident)
+- **Initial**: SQL dump includes 5 sample posts
+- **Scraper**: Sample and Facebook file modes can add additional demo records
+- **Current Total**: Depends on which import commands have been run locally
 - **Content**: Mix of English and Amharic
 - **Source**: Sample/demo data (not real scraping; safe for local verification)
 
@@ -778,15 +783,15 @@ crontab -e
 ```json
 {
   "require": {
-    "php": "^8.1",
-    "laravel/framework": "^11.0",
-    "darkaonline/l5-swagger": "^8.5"
+    "php": "^8.3",
+    "laravel/framework": "^13.8",
+    "darkaonline/l5-swagger": "^11.1"
   }
 }
 ```
 
 **Requirements:**
-- PHP 8.1 or higher
+- PHP 8.3 or higher
 - Composer 2.x
 - MySQL 8.0 or higher
 - Extensions: mysqli, pdo_mysql, mbstring, json
@@ -841,7 +846,7 @@ python-dotenv==1.0.0
 - ✅ Stores: source_url, content, media, page_name, post_date, classification
 
 ✅ **API (Laravel)**
-- ✅ RESTful API with Laravel 11
+- ✅ RESTful API with Laravel 13
 - ✅ GET /posts - retrieve all or filter by classification
 - ✅ GET /posts/{id} - single post details
 - ✅ GET /posts/stats - statistics endpoint
@@ -862,7 +867,7 @@ python-dotenv==1.0.0
 - ✅ Python script for data ingestion & classification
 - ✅ Laravel backend (API)
 - ✅ React frontend
-- ✅ Database SQL dump with sample data
+- ✅ Database migration and SQL dump with sample data
 - ✅ Git repository ready
 
 **Current status**: Core requirements are implemented, with remaining hardening tracked separately.
@@ -896,7 +901,7 @@ git commit -m "Complete: Ethiopian Political Posts System
 
 - Python scraper with 5 modes (Facebook Graph API, Facebook File Import, Twitter API, RSS, Sample)
 - Bilingual classification (Amharic + English)
-- Laravel 11 REST API with Swagger docs
+- Laravel 13 REST API with Swagger docs
 - React 18 frontend with DiplomatIQ design
 - MySQL database with UTF-8 support
 - Complete documentation and setup guides"
@@ -923,9 +928,9 @@ For issues or questions:
 
 **System Status**: Functional local assessment build; production hardening still required.
 
-**Current Database**: 15 posts (10 information, 5 incident)
+**Current Database**: Count depends on local imports and duplicate skips
 
-**Tech Stack**: Laravel 11 + React 18 + Python 3 + MySQL 8
+**Tech Stack**: Laravel 13 + React 18 + Python 3 + MySQL 8
 
 **Languages Supported**: English + Amharic (አማርኛ)
 

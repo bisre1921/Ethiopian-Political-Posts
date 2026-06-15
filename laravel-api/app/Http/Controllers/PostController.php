@@ -55,7 +55,15 @@ class PostController extends Controller
             
             $query = Post::orderBy('post_date', 'desc');
             
-            if ($classification && in_array($classification, ['information', 'incident'])) {
+            if ($classification && !in_array($classification, ['information', 'incident'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid classification filter',
+                    'allowed_values' => ['information', 'incident']
+                ], 422);
+            }
+
+            if ($classification) {
                 $query->where('classification', $classification);
             }
             
