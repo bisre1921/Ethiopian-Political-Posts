@@ -1,0 +1,37 @@
+[
+  {
+    "source_url": "https://www.facebook.com/nebeethiopia/posts/100000000001",
+    "content": "የኢትዮጵያ ምርጫ ቦርድ ለመራጮች ምዝገባ አዲስ መርሃ ግብር አስታውቋል። The Ethiopian election board announced an updated voter registration schedule for Addis Ababa and regional offices.",
+    "media_url": "https://example.com/media/nebe-registration.jpg",
+    "page_name": "National Election Board of Ethiopia",
+    "post_date": "2026-06-10T08:30:00Z"
+  },
+  {
+    "source_url": "https://www.facebook.com/ethiopianparty/posts/100000000002",
+    "content": "Opposition political party leaders raised concerns about equal media access during the campaign period in Ethiopia. የፖለቲካ ፓርቲዎች ስለ ምርጫ ግልጽነት ስጋት አቅርበዋል።",
+    "media_url": null,
+    "page_name": "Ethiopian Political Party Forum",
+    "post_date": "2026-06-11T11:15:00Z"
+  },
+  {
+    "source_url": "https://www.facebook.com/addisobserver/posts/100000000003",
+    "content": "Reports from Oromia indicate a campaign rally dispute escalated into a clash between rival party supporters. Police confirmed arrests after the election-related incident.",
+    "media_url": "https://example.com/media/oromia-incident.jpg",
+    "page_name": "Addis Observer",
+    "post_date": "2026-06-12T15:45:00Z"
+  },
+  {
+    "source_url": "https://www.facebook.com/civiceducationet/posts/100000000004",
+    "content": "New voter education campaign launched in Amhara region to explain polling station procedures and ballot rules. የመራጮች ትምህርት መርሃ ግብር ተጀመረ።",
+    "media_url": "https://example.com/media/voter-education.jpg",
+    "page_name": "Civic Education Ethiopia",
+    "post_date": "2026-06-13T09:00:00Z"
+  },
+  {
+    "source_url": "https://www.facebook.com/electionwatch/posts/100000000005",
+    "content": "Election observers reported ballot distribution irregularity complaints in several Ethiopian constituencies. The commission said the allegations are under review.",
+    "media_url": null,
+    "page_name": "Election Watch Ethiopia",
+    "post_date": "2026-06-14T13:20:00Z"
+  }
+]

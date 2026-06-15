@@ -5,12 +5,12 @@ Full-stack application for collecting, classifying, and displaying Ethiopian pol
 ## System Architecture
 
 ```
-Python Scraper (3 modes) → MySQL Database → Laravel API → React Frontend
+Python Ingestion (5 modes) → MySQL Database → Laravel API → React Frontend
 ```
 
 ## Features
 
-- ✅ **4-Mode Data Collection** - Facebook Graph API + Twitter API + RSS Feeds + Sample Fallback
+- ✅ **5-Mode Data Collection** - Facebook Graph API + Facebook File Import + Twitter API + RSS Feeds + Sample Fallback
 - ✅ **Bilingual Classification** - Amharic & English keyword matching  
 - ✅ **Laravel REST API** - Swagger documented, full CRUD with filters
 - ✅ **Professional Frontend** - DiplomatIQ design with bookmarks
@@ -64,10 +64,11 @@ cp .env.example .env
 # Edit .env if needed (default settings work)
 
 # Run scraper - Choose mode:
-python scraper.py --source facebook-api  # Mode 1: Facebook Graph API (requires Meta token + Page IDs)
-python scraper.py --source twitter       # Mode 2: Twitter API (requires token)
-python scraper.py --source rss           # Mode 3: RSS Feeds
-python scraper.py --source sample        # Mode 4: Sample data (testing)
+python scraper.py --source facebook-api   # Mode 1: Facebook Graph API (requires Meta token + Page IDs)
+python scraper.py --source facebook-file --input data/sample_facebook_posts.json  # Mode 2: Facebook JSON/CSV import
+python scraper.py --source twitter        # Mode 3: Twitter API (requires token)
+python scraper.py --source rss            # Mode 4: RSS Feeds
+python scraper.py --source sample         # Mode 5: Sample data (testing)
 ```
 
 ### 4. React Frontend Setup
@@ -86,6 +87,18 @@ Frontend will be available at: **http://localhost:5173**
 
 ## Data Collection Modes
 
+### Recommended Collection Flow
+
+Use the sources in this order for the strongest legal Facebook-first workflow:
+
+1. **Facebook Graph API** - best for live authorized Facebook Page collection
+2. **Facebook File Import** - best when Meta API credentials are unavailable but authorized Facebook data is available as JSON/CSV
+3. **Twitter API** - optional supporting political/election signal source
+4. **RSS Feeds** - optional supporting legal public news source
+5. **Sample Data** - deterministic fallback for demos/tests
+
+No mode uses browser automation or HTML scraping against facebook.com.
+
 ### Mode 1: Facebook Graph API
 - **Technology**: Meta Facebook Graph API
 - **Collection**: Authorized Facebook Page posts only
@@ -93,8 +106,19 @@ Frontend will be available at: **http://localhost:5173**
 - **Legal**: Uses official API; does not scrape facebook.com HTML
 - **Fields**: message/story, permalink URL, date, page name, media attachments
 - **Filtering**: Keeps only Ethiopian political/election-related content
+- **Command**: `python scraper.py --source facebook-api`
+- **Fallback**: If credentials are unavailable, use Mode 2 (`facebook-file`)
 
-### Mode 2: Twitter API
+### Mode 2: Facebook File Import
+- **Technology**: Local JSON/CSV import
+- **Collection**: Controlled import of authorized Facebook post datasets
+- **Setup**: Fill `python-scraper/data/facebook_posts_template.csv`
+- **Command**: `python scraper.py --source facebook-file --input data/facebook_posts.csv`
+- **Legal**: No automated scraping; works with manually/exported permitted Facebook data
+- **Validation**: Requires Facebook `source_url`, content, page name, and post date
+- **Fallback**: If no Facebook file is available, use Mode 5 (`sample`) for local demo
+
+### Mode 3: Twitter API
 - **Technology**: Twitter API v2 (free tier)
 - **Searches**: 8 Ethiopian political queries
   - `(Ethiopia OR Ethiopian) (election OR vote OR voting OR ballot)`
@@ -109,7 +133,7 @@ Frontend will be available at: **http://localhost:5173**
 - **Configuration**: Add to `.env`: `TWITTER_BEARER_TOKEN=your_token_here`
 - **Fallback**: Automatically uses sample data if API fails
 
-### Mode 3: RSS Feeds
+### Mode 4: RSS Feeds
 - **Sources**: 4 Ethiopian news websites
   - Addis Standard (https://addisstandard.com/feed/)
   - Borkena Ethiopian News (https://borkena.com/feed/)
@@ -119,11 +143,27 @@ Frontend will be available at: **http://localhost:5173**
 - **Legal**: 100% legal and free
 - **Fallback**: Automatically uses sample data if blocked
 
-### Mode 4: Sample Data
+### Mode 5: Sample Data
 - **Content**: 10 hardcoded bilingual posts
 - **Always Works**: No external dependencies
 - **Usage**: Testing, demos, or when other modes fail
-- **Automatic**: Used as fallback if Twitter/RSS fail
+- **Fallback**: Used when live API credentials, import files, or public feeds are unavailable
+
+## Facebook File Import User Flow
+
+1. Open `python-scraper/data/facebook_posts_template.csv`
+2. Copy it to `python-scraper/data/facebook_posts.csv`
+3. Fill each row with authorized Facebook post data:
+   - `source_url`: original Facebook post URL
+   - `content`: Amharic and/or English post text
+   - `media_url`: optional media URL
+   - `page_name`: Facebook Page name
+   - `post_date`: ISO 8601 or `YYYY-MM-DD HH:MM:SS`
+4. Run `cd python-scraper`
+5. Run `python scraper.py --source facebook-file --input data/facebook_posts.csv`
+6. The script validates, classifies, stores in MySQL, and skips duplicates
+7. Laravel API exposes the records
+8. React dashboard displays and filters the imported posts
 
 ## 📡 API Endpoints
 
@@ -316,16 +356,21 @@ See `python-scraper/classifier.py` for full implementation.
 │   ├── composer.json                 # includes "dev" and "docs" commands
 │   └── artisan
 │
-├── python-scraper/                   # Data Collection (4 modes)
+├── python-scraper/                   # Data Collection (5 modes)
 │   ├── scraper.py                   # Main orchestrator with --source arg
 │   ├── facebook_graph_api.py         # Facebook Graph API implementation
+│   ├── facebook_file_importer.py     # Facebook JSON/CSV import implementation
+│   ├── data/
+│   │   ├── facebook_posts_template.csv
+│   │   ├── sample_facebook_posts.csv
+│   │   └── sample_facebook_posts.json
 │   ├── twitter_scraper.py           # Twitter API v2 implementation
 │   ├── rss_scraper.py               # RSS feed parser (4 sources)
 │   ├── classifier.py                # Bilingual keyword classifier
 │   ├── database.py                  # MySQL operations with duplicate check
 │   ├── config.py                    # Configuration management
 │   ├── requirements.txt             # Python dependencies
-│   ├── .env                         # Configuration (DB + Twitter token)
+│   ├── .env                         # Configuration (DB + Facebook/Twitter tokens)
 │   └── README.md                    # Scraper documentation
 │
 ├── react-frontend/                   # React 18 SPA
@@ -396,6 +441,9 @@ python scraper.py --source twitter    # Needs TWITTER_BEARER_TOKEN
 
 # Test individual components
 python classifier.py                  # Test classification
+python facebook_graph_api.py         # Test Graph API configuration
+python facebook_file_importer.py data/sample_facebook_posts.json  # Validate JSON import
+python facebook_file_importer.py data/sample_facebook_posts.csv   # Validate CSV import
 python rss_scraper.py                # Test RSS scraping
 python twitter_scraper.py            # Test Twitter API
 ```
@@ -471,6 +519,7 @@ server: {
 - No sensitive data in sample posts
 - All credentials are for local development only
 - Twitter Bearer Token should be kept private
+- Facebook access tokens should be kept private
 - Production deployment requires:
   - Specific CORS origins
   - HTTPS/SSL certificates
@@ -484,7 +533,7 @@ server: {
 - **Scraper**: 10 additional posts per run
 - **Current Total**: 15 posts (10 information, 5 incident)
 - **Content**: Mix of English and Amharic
-- **Source**: Sample/demo data (not real scraping for legal compliance)
+- **Source**: Sample/demo data (not real scraping; safe for local verification)
 
 ### Why Sample Data?
 This system uses sample data to comply with:
@@ -496,6 +545,7 @@ This system uses sample data to comply with:
 ### Real Data Collection
 For production with real data:
 - **Facebook Graph API**: Official Page post collection when you have a valid Meta token and Page IDs
+- **Facebook File Import**: Controlled import of authorized Facebook JSON/CSV datasets
 - **Twitter API**: Free tier allows 500k tweets/month
 - **RSS Feeds**: 100% legal, designed for automated access
 - **Setup required**: Meta Developer app for Facebook Graph API; Twitter Developer account for Twitter mode
@@ -574,6 +624,9 @@ python -c "from database import Database; db = Database(); print('Connected!')"
 
 # Check .env file exists
 cat .env
+
+# If Facebook Graph API credentials are unavailable
+python scraper.py --source facebook-file --input data/sample_facebook_posts.json
 
 # If Twitter API fails
 # 1. Check TWITTER_BEARER_TOKEN is set
@@ -740,10 +793,10 @@ crontab -e
 
 ### Python
 ```txt
-mysql-connector-python==8.0.33
-python-dotenv==1.0.0
 requests==2.31.0
 beautifulsoup4==4.12.2
+PyMySQL==1.1.0
+python-dotenv==1.0.0
 ```
 
 **Requirements:**
@@ -775,7 +828,7 @@ beautifulsoup4==4.12.2
 ## Requirements Met ✅
 
 ✅ **Data Collection & Classification (Python)**
-- ✅ 4-mode scraper: Facebook Graph API, Twitter API, RSS Feeds, Sample Fallback
+- ✅ 5-mode scraper: Facebook Graph API, Facebook File Import, Twitter API, RSS Feeds, Sample Fallback
 - ✅ Bilingual keyword-based classification (Amharic + English)
 - ✅ Classifies as "information" or "incident"
 - ✅ Stores in MySQL with duplicate prevention
@@ -812,7 +865,7 @@ beautifulsoup4==4.12.2
 - ✅ Database SQL dump with sample data
 - ✅ Git repository ready
 
-**Result**: 100% Requirements Met
+**Current status**: Core requirements are implemented, with remaining hardening tracked separately.
 
 ## 📄 License
 
@@ -841,7 +894,7 @@ git add .
 # Commit
 git commit -m "Complete: Ethiopian Political Posts System
 
-- Python scraper with 3 modes (Twitter API, RSS, Sample)
+- Python scraper with 5 modes (Facebook Graph API, Facebook File Import, Twitter API, RSS, Sample)
 - Bilingual classification (Amharic + English)
 - Laravel 11 REST API with Swagger docs
 - React 18 frontend with DiplomatIQ design
@@ -868,7 +921,7 @@ For issues or questions:
 
 ---
 
-**System Status**: ✅ Complete and Production Ready
+**System Status**: Functional local assessment build; production hardening still required.
 
 **Current Database**: 15 posts (10 information, 5 incident)
 

@@ -11,6 +11,7 @@ from config import Config
 from rss_scraper import RSSFeedScraper
 from twitter_scraper import TwitterScraper
 from facebook_graph_api import FacebookGraphAPIError, FacebookGraphScraper
+from facebook_file_importer import FacebookFileImportError, FacebookFileImporter
 
 
 class EthiopianPostsScraper:
@@ -88,6 +89,28 @@ class EthiopianPostsScraper:
             return []
         except Exception as e:
             print(f"⚠ Facebook Graph API scraping error: {e}")
+            return []
+
+    def get_posts_from_facebook_file(self, input_path):
+        """
+        Load posts from a controlled Facebook JSON/CSV import file
+
+        Args:
+            input_path (str): Path to JSON or CSV import file
+
+        Returns:
+            list: List of posts from the import file
+        """
+        try:
+            importer = FacebookFileImporter(input_path)
+            posts = importer.load_posts()
+            print(f"✓ Loaded {len(posts)} valid Facebook posts from file")
+            return posts
+        except FacebookFileImportError as e:
+            print(f"⚠ Facebook file import error:\n{e}")
+            return []
+        except Exception as e:
+            print(f"⚠ Facebook file import unexpected error: {e}")
             return []
     
     def get_sample_posts_fallback(self):
@@ -206,12 +229,13 @@ class EthiopianPostsScraper:
             print(f"✗ Error processing post: {e}")
             return False
     
-    def run(self, source='twitter'):
+    def run(self, source='twitter', input_path=None):
         """
         Main execution method
         
         Args:
-            source (str): Data source - 'facebook-api', 'twitter', 'rss', or 'sample'
+            source (str): Data source - 'facebook-api', 'facebook-file', 'twitter', 'rss', or 'sample'
+            input_path (str): Required file path when source is 'facebook-file'
         """
         print("Starting data collection and processing...\n")
         
@@ -219,6 +243,13 @@ class EthiopianPostsScraper:
         if source == 'facebook-api':
             print("📘 Data source: Facebook Graph API (authorized Page posts)")
             posts = self.get_posts_from_facebook_api()
+        elif source == 'facebook-file':
+            print("📁 Data source: Facebook JSON/CSV file import")
+            if not input_path:
+                print("⚠ --input is required when using --source facebook-file")
+                posts = []
+            else:
+                posts = self.get_posts_from_facebook_file(input_path)
         elif source == 'twitter':
             print("🐦 Data source: Twitter API (Ethiopian political tweets)")
             posts = self.get_posts_from_twitter()
@@ -274,16 +305,20 @@ def main():
     parser = argparse.ArgumentParser(description='Ethiopian Political Posts Scraper')
     parser.add_argument(
         '--source',
-        choices=['facebook-api', 'twitter', 'rss', 'sample'],
+        choices=['facebook-api', 'facebook-file', 'twitter', 'rss', 'sample'],
         default='twitter',
-        help='Data source: facebook-api (Graph API), twitter (Twitter API), rss (RSS feeds), or sample (fallback data)'
+        help='Data source: facebook-api (Graph API), facebook-file (JSON/CSV), twitter (Twitter API), rss (RSS feeds), or sample (fallback data)'
+    )
+    parser.add_argument(
+        '--input',
+        help='Path to a Facebook JSON/CSV import file. Required for --source facebook-file.'
     )
     args = parser.parse_args()
     
     scraper = None
     try:
         scraper = EthiopianPostsScraper()
-        scraper.run(source=args.source)
+        scraper.run(source=args.source, input_path=args.input)
     except KeyboardInterrupt:
         print("\n\nScraper interrupted by user")
     except Exception as e:
